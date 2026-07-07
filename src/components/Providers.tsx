@@ -7,6 +7,7 @@ import { get, set, del } from "idb-keyval";
 import { useState } from "react";
 import { OnlineSync } from "@/components/OnlineSync";
 import { SwUpdateBanner } from "@/components/SwUpdateBanner";
+import { WebMcpTools } from "@/components/WebMcpTools";
 import { useUnreadBadge } from "@/hooks/useUnreadBadge";
 
 const persister = createAsyncStoragePersister({
@@ -59,6 +60,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       }}
     >
       <PwaEffects />
+      <WebMcpTools />
       {children}
     </PersistQueryClientProvider>
   );

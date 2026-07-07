@@ -40,9 +40,22 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const webmcpOriginTrialToken = process.env.NEXT_PUBLIC_WEBMCP_ORIGIN_TRIAL_TOKEN;
+
   return (
     <html lang="sk" className="dark">
+      <head>
+        {webmcpOriginTrialToken ? (
+          <meta httpEquiv="origin-trial" content={webmcpOriginTrialToken} />
+        ) : null}
+      </head>
       <body className={`${geistSans.variable} ${geistMono.variable} min-h-screen font-sans`}>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+        >
+          Preskočiť na obsah
+        </a>
         <Providers>
           <AppShell>{children}</AppShell>
         </Providers>

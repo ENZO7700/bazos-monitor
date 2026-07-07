@@ -46,6 +46,12 @@ jobs:
 
       - run: npm run lint
 
+      - run: npm run pwa:verify
+
+      - run: npm run agentic:verify
+
+      - run: npm run test:scripts
+
       - run: npm run build
 
   e2e:

@@ -19,6 +19,11 @@
     "pwa:assets": "node scripts/generate-pwa-assets.mjs",
     "pwa:verify": "node scripts/verify-pwa-checklist.mjs",
     "pwa:lighthouse": "node scripts/lighthouse-pwa.mjs",
+    "agentic:verify": "node scripts/verify-agentic-checklist.mjs",
+    "agentic:lighthouse": "node scripts/lighthouse-agentic.mjs",
+    "agentic:score": "node scripts/parse-lighthouse-agentic.mjs",
+    "test:scripts": "node --test scripts/*.test.mjs",
+    "test": "npm run test:scripts && npm run test:e2e",
     "pwa:dev": "npm run build && npm run start",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui"

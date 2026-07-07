@@ -36,7 +36,7 @@ export function WatchForm() {
     .map((k) => k.trim())
     .filter(Boolean);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     mutation.mutate({
       name,
@@ -53,22 +53,30 @@ export function WatchForm() {
         <CardTitle>Nové sledovanie</CardTitle>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-4"
+          toolname="create_watch"
+          tooldescription="Vytvorí nové RSS sledovanie inzerátov na Bazoši podľa kategórie a kľúčových slov"
+        >
           <div className="space-y-2">
             <Label htmlFor="name">Názov</Label>
             <Input
               id="name"
+              name="name"
               placeholder="napr. iPhone 15"
               value={name}
               onChange={(e) => setName(e.target.value)}
+              toolparamdescription="Názov sledovania, napr. iPhone 17"
               required
             />
           </div>
 
           <div className="space-y-2">
-            <Label>Kategória</Label>
+            <Label htmlFor="category">Kategória</Label>
+            <input type="hidden" name="category" value={category} />
             <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger>
+              <SelectTrigger id="category">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -85,9 +93,11 @@ export function WatchForm() {
             <Label htmlFor="keywords">Kľúčové slová (oddelené čiarkou)</Label>
             <Input
               id="keywords"
+              name="keywords"
               placeholder="iphone, 128gb"
               value={keywordsInput}
               onChange={(e) => setKeywordsInput(e.target.value)}
+              toolparamdescription="Kľúčové slová oddelené čiarkou na filtrovanie inzerátov"
             />
           </div>
 
@@ -96,20 +106,24 @@ export function WatchForm() {
               <Label htmlFor="minPrice">Min. cena (€)</Label>
               <Input
                 id="minPrice"
+                name="minPrice"
                 type="number"
                 min={0}
                 value={minPrice}
                 onChange={(e) => setMinPrice(e.target.value)}
+                toolparamdescription="Minimálna cena v eurách (voliteľné)"
               />
             </div>
             <div className="space-y-2">
               <Label htmlFor="maxPrice">Max. cena (€)</Label>
               <Input
                 id="maxPrice"
+                name="maxPrice"
                 type="number"
                 min={0}
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(e.target.value)}
+                toolparamdescription="Maximálna cena v eurách (voliteľné)"
               />
             </div>
           </div>

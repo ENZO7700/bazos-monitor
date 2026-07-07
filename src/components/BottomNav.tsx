@@ -26,6 +26,7 @@ export function BottomNav() {
               key={href}
               href={href}
               aria-label={label}
+              aria-current={active ? "page" : undefined}
               className={cn(
                 "flex min-h-14 min-w-14 flex-1 flex-col items-center justify-center gap-1 px-2 py-2 text-xs transition-colors",
                 active ? "text-primary" : "text-muted-foreground"

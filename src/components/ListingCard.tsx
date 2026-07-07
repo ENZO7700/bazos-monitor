@@ -38,6 +38,7 @@ export function ListingCard({ listing, onMarkRead }: ListingCardProps) {
                 src={listing.thumbnail}
                 alt={listing.title}
                 fill
+                sizes="80px"
                 className="object-cover"
                 unoptimized
               />

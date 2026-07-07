@@ -12,3 +12,5 @@ src/generated
 /blob-report/
 /playwright/.cache/
 /lighthouse-pwa.json
+/lighthouse-agentic.json
+.vercel

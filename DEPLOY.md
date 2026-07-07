@@ -110,9 +110,47 @@ Po HTTPS deployi:
 PRODUCTION_URL=https://tvoja-app.vercel.app npm run pwa:lighthouse
 ```
 
+Skript používa `--only-categories=pwa` (nie `--only-audits`, ktoré vracia prázdny report).
+
 Alebo Chrome DevTools → Lighthouse → Progressive Web App.
 
-## 8. Go-live checklist
+## 8. Agentic Browsing / WebMCP
+
+Experimentálna podpora pre AI agentov (Chrome 150+, Lighthouse kategória `agentic-browsing`).
+
+### Čo je implementované
+
+- [`public/llms.txt`](public/llms.txt) — popis aplikácie a routes pre LLM agentov
+- A11y: skip link, `id="main-content"`, `aria-current` na navigácii, labely na formulároch
+- **Declarative WebMCP** na `/watches/new` — formulár s `toolname="create_watch"`
+- **Imperative WebMCP** — globálne nástroje: `poll_listings`, `list_watches`, `get_stats`, `navigate_listings`
+- `Permissions-Policy: tools=(self)` v `next.config.ts`
+
+### Origin trial token (voliteľné)
+
+1. Registrácia: [Chrome Origin Trials — WebMCP](https://developer.chrome.com/origintrials#/register_trial/4163014905550602241)
+2. Nastav vo Vercel:
+
+```bash
+vercel env add NEXT_PUBLIC_WEBMCP_ORIGIN_TRIAL_TOKEN production
+```
+
+Token sa vkladá ako `<meta httpEquiv="origin-trial">` v root layoute.
+
+### Lokálny vývoj
+
+- Chrome flag: `chrome://flags/#enable-webmcp-testing`
+- Overenie llms.txt: `curl https://bazos-monitor.vercel.app/llms.txt`
+- Lighthouse agentic audit (Chrome 150+):
+
+```bash
+PRODUCTION_URL=https://bazos-monitor.vercel.app npm run agentic:lighthouse
+npm run agentic:score
+```
+
+**Poznámka:** Agentic skóre je **fractional pass ratio** (0–1), nie klasické 0–100. WebMCP audity môžu v CI zlyhať bez origin trial tokenu — workflow [`.github/workflows/lighthouse-agentic.yml`](.github/workflows/lighthouse-agentic.yml) beží manuálne (`workflow_dispatch`) alebo týždenne a neblokuje deploy (`continue-on-error: true`).
+
+## 9. Go-live checklist
 
 - [ ] HTTPS deploy na Vercel
 - [ ] `DATABASE_URL` + `CRON_SECRET` nastavené
@@ -121,11 +159,12 @@ Alebo Chrome DevTools → Lighthouse → Progressive Web App.
 - [ ] GitHub Actions cron + secrets
 - [ ] VAPID keys (ak chceš push)
 - [ ] Lighthouse PWA installable
+- [ ] `llms.txt` dostupný na `/llms.txt`
 - [ ] `/api/health` vracia OK
 - [ ] Manuálny poll z Dashboardu funguje (server action)
 - [ ] PWA inštalácia na mobile/desktop
 
-## 9. Bezpečnosť
+## 10. Bezpečnosť
 
 - `POST /api/poll` vyžaduje `Authorization: Bearer CRON_SECRET` v produkcii
 - Manuálne obnovenie z UI používa server action (secret nie je v prehliadači)
