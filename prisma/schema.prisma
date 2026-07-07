@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Watch {
+  id          String    @id @default(cuid())
+  name        String
+  category    String
+  keywords    String[]
+  minPrice    Int?
+  maxPrice    Int?
+  isActive    Boolean   @default(true)
+  lastChecked DateTime?
+  createdAt   DateTime  @default(now())
+  listings    Listing[]
+}
+
+model Listing {
+  id          String   @id @default(cuid())
+  externalId  String
+  title       String
+  price       Int?
+  priceLabel  String?
+  url         String
+  thumbnail   String?
+  description String?
+  publishedAt DateTime
+  watchId     String
+  watch       Watch    @relation(fields: [watchId], references: [id], onDelete: Cascade)
+  isRead      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@unique([watchId, externalId])
+}
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+}

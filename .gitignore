@@ -1,0 +1,14 @@
+node_modules
+.next
+.env
+.env.local
+.deploy-secrets
+.cursor/
+*.tsbuildinfo
+next-env.d.ts
+src/generated
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/lighthouse-pwa.json
