@@ -32,6 +32,8 @@ CRON_SECRET=${cronSecret}
 NEXT_PUBLIC_VAPID_PUBLIC_KEY=${publicMatch[1]}
 VAPID_PRIVATE_KEY=${privateMatch[1]}
 VAPID_SUBJECT=mailto:youh4ck3dme@users.noreply.github.com
+PRODUCTION_URL=https://bazos-monitor.vercel.app
+# NEXT_PUBLIC_WEBMCP_ORIGIN_TRIAL_TOKEN=  # Chrome origin trial — dopln po registrácii
 `;
 
 const outPath = join(process.cwd(), ".deploy-secrets");

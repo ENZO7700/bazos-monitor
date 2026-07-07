@@ -33,7 +33,11 @@ const watchForm = readFileSync(join(root, "src/components/WatchForm.tsx"), "utf8
 check(watchForm.includes('toolname="create_watch"'), "WatchForm must expose create_watch tool");
 
 const nextConfig = readFileSync(join(root, "next.config.ts"), "utf8");
-check(nextConfig.includes("tools=(self)"), "next.config.ts must set Permissions-Policy tools=(self)");
+check(
+  nextConfig.includes("NEXT_PUBLIC_WEBMCP_ORIGIN_TRIAL_TOKEN") &&
+    nextConfig.includes("tools=(self)"),
+  "next.config.ts must gate Permissions-Policy on NEXT_PUBLIC_WEBMCP_ORIGIN_TRIAL_TOKEN"
+);
 
 const webmcpTools = readFileSync(join(root, "src/components/WebMcpTools.tsx"), "utf8");
 for (const tool of ["poll_listings", "list_watches", "get_stats", "navigate_listings"]) {

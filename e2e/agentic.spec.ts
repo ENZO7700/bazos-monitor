@@ -55,9 +55,14 @@ test.describe("Agentic browsing readiness", () => {
     );
   });
 
-  test("Permissions-Policy allows WebMCP tools on same origin", async ({ request }) => {
+  test("Permissions-Policy enables WebMCP only with origin trial token", async ({ request }) => {
     const response = await request.get("/");
     const policy = response.headers()["permissions-policy"] ?? "";
-    expect(policy.toLowerCase()).toContain("tools=(self)");
+
+    if (process.env.NEXT_PUBLIC_WEBMCP_ORIGIN_TRIAL_TOKEN) {
+      expect(policy.toLowerCase()).toContain("tools=(self)");
+    } else {
+      expect(policy.toLowerCase()).not.toContain("tools");
+    }
   });
 });
