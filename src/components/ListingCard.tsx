@@ -1,7 +1,8 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { getCategoryName } from "@/lib/categories";
 import { formatPrice, formatRelativeTime } from "@/lib/utils";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, MapPin } from "lucide-react";
 import Image from "next/image";
 
 export interface ListingData {
@@ -11,9 +12,10 @@ export interface ListingData {
   priceLabel?: string | null;
   url: string;
   thumbnail?: string | null;
+  location?: string | null;
   publishedAt: string;
   isRead: boolean;
-  watch?: { name: string };
+  watch?: { name: string; category?: string };
 }
 
 interface ListingCardProps {
@@ -58,13 +60,22 @@ export function ListingCard({ listing, onMarkRead }: ListingCardProps) {
                 {formatPrice(listing.price, listing.priceLabel)}
               </span>
               {!listing.isRead && <Badge variant="new">Nové</Badge>}
+              {listing.watch?.category && (
+                <Badge variant="outline">{getCategoryName(listing.watch.category)}</Badge>
+              )}
               {listing.watch && (
                 <Badge variant="secondary">{listing.watch.name}</Badge>
               )}
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {formatRelativeTime(listing.publishedAt)}
-            </p>
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+              {listing.location && (
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="h-3 w-3 shrink-0" />
+                  {listing.location}
+                </span>
+              )}
+              <span>{formatRelativeTime(listing.publishedAt)}</span>
+            </div>
           </div>
         </a>
       </CardContent>

@@ -33,6 +33,8 @@ export async function pollAllWatches(): Promise<PollResult> {
 
       if (existing) continue;
 
+      const location = await fetchListingLocation(listing.url);
+
       await db.listing.create({
         data: {
           externalId: listing.externalId,
@@ -42,6 +44,7 @@ export async function pollAllWatches(): Promise<PollResult> {
           url: listing.url,
           thumbnail: listing.thumbnail,
           description: listing.description,
+          location,
           publishedAt: listing.publishedAt,
           watchId: watch.id,
         },
@@ -50,10 +53,12 @@ export async function pollAllWatches(): Promise<PollResult> {
       newListings++;
       const sent = await sendPushNotification(
         `Nový inzerát: ${watch.name}`,
-        `${listing.title} — ${listing.priceLabel}`,
+        `${listing.title}${location ? ` — ${location}` : ""} — ${listing.priceLabel}`,
         listing.url
       );
       notificationsSent += sent;
+
+      await sleep(400);
     }
 
     await db.watch.update({

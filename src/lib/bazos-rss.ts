@@ -6,8 +6,11 @@ export interface ParsedListing {
   url: string;
   thumbnail: string | null;
   description: string | null;
+  location: string | null;
   publishedAt: Date;
 }
+
+const BAZOS_USER_AGENT = "BazosMonitor/1.0 (+https://bazos-monitor.vercel.app)";
 
 export function buildRssUrl(category: string): string {
   return `https://www.bazos.sk/rss.php?rub=${category}`;
@@ -59,4 +62,34 @@ export function stripHtml(description: string | undefined): string | null {
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 300);
+}
+
+/** Parsuje mesto z meta tagov detailu inzerátu na Bazoši. */
+export function parseLocationFromListingHtml(html: string): string | null {
+  const metaMatch = html.match(/Lokalita:\s*([^.<]+)/i);
+  if (metaMatch?.[1]) {
+    return metaMatch[1].trim();
+  }
+
+  const ogTitleMatch = html.match(/property="og:title"\s+content="[^"]+\s-\s([^"]+)"/i);
+  if (ogTitleMatch?.[1]) {
+    return ogTitleMatch[1].trim();
+  }
+
+  return null;
+}
+
+export async function fetchListingLocation(url: string): Promise<string | null> {
+  try {
+    const response = await fetch(url, {
+      headers: { "User-Agent": BAZOS_USER_AGENT },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) return null;
+
+    const html = await response.text();
+    return parseLocationFromListingHtml(html.slice(0, 16384));
+  } catch {
+    return null;
+  }
 }

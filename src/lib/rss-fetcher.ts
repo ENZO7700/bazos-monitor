@@ -36,6 +36,7 @@ export async function fetchCategoryListings(category: string): Promise<ParsedLis
       url: item.link,
       thumbnail: extractThumbnail(item.content ?? item.contentSnippet),
       description,
+      location: null,
       publishedAt: item.pubDate ? new Date(item.pubDate) : new Date(),
     });
   }

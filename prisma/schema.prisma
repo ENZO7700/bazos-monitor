@@ -29,6 +29,7 @@ model Listing {
   url         String
   thumbnail   String?
   description String?
+  location    String?
   publishedAt DateTime
   watchId     String
   watch       Watch    @relation(fields: [watchId], references: [id], onDelete: Cascade)

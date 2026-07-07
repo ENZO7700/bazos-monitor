@@ -20,10 +20,11 @@ export interface Listing {
   url: string;
   thumbnail: string | null;
   description: string | null;
+  location: string | null;
   publishedAt: string;
   isRead: boolean;
   watchId: string;
-  watch?: { name: string };
+  watch?: { name: string; category: string };
 }
 
 export interface Stats {

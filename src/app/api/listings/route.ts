@@ -13,7 +13,7 @@ export async function GET(request: Request) {
         ...(watchId ? { watchId } : {}),
         ...(unread ? { isRead: false } : {}),
       },
-      include: { watch: { select: { name: true } } },
+      include: { watch: { select: { name: true, category: true } } },
       orderBy: { publishedAt: "desc" },
       ...(limit ? { take: parseInt(limit, 10) } : {}),
     });
