@@ -12,10 +12,10 @@ const result = spawnSync(
   [
     "lighthouse",
     url,
-    "--only-categories=pwa",
     "--chrome-flags=--headless",
     "--output=json",
     "--output-path=./lighthouse-pwa.json",
+    "--only-audits=installable-manifest,service-worker,splash-screen,themed-omnibox,maskable-icon,content-width",
     "--quiet",
   ],
   { stdio: "inherit", shell: true }
