@@ -109,6 +109,25 @@ async function main() {
     process.exit(1);
   }
 
+  const slash = token.lastIndexOf("/");
+  if (slash !== -1) {
+    try {
+      const payload = JSON.parse(
+        Buffer.from(token.slice(slash + 1), "base64").toString("utf8")
+      );
+      if (payload.isThirdParty === true) {
+        console.warn(
+          "\n⚠ Token je registrovaný ako Third party. Na vlastnej doméne použite Third party: No,"
+        );
+        console.warn(
+          "  inak Chrome vypíše chybu Permissions-Policy a WebMCP trial sa neaktivuje.\n"
+        );
+      }
+    } catch {
+      // ignore malformed payload
+    }
+  }
+
   if (!existsSync(secretsPath)) {
     console.error("Chýba .deploy-secrets — najprv spusti: npm run secrets:generate");
     process.exit(1);

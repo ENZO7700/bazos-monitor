@@ -55,11 +55,28 @@ test.describe("Agentic browsing readiness", () => {
     );
   });
 
-  test("Permissions-Policy enables WebMCP only with origin trial token", async ({ request }) => {
+  test("Permissions-Policy enables WebMCP only with first-party origin trial token", async ({
+    request,
+  }) => {
     const response = await request.get("/");
     const policy = response.headers()["permissions-policy"] ?? "";
+    const token = process.env.NEXT_PUBLIC_WEBMCP_ORIGIN_TRIAL_TOKEN;
 
-    if (process.env.NEXT_PUBLIC_WEBMCP_ORIGIN_TRIAL_TOKEN) {
+    const isThirdParty = (() => {
+      if (!token) return false;
+      const slash = token.lastIndexOf("/");
+      if (slash === -1) return false;
+      try {
+        const payload = JSON.parse(
+          Buffer.from(token.slice(slash + 1), "base64").toString("utf8")
+        ) as { isThirdParty?: boolean };
+        return payload.isThirdParty === true;
+      } catch {
+        return false;
+      }
+    })();
+
+    if (token && !isThirdParty) {
       expect(policy.toLowerCase()).toContain("tools=(self)");
     } else {
       expect(policy.toLowerCase()).not.toContain("tools");

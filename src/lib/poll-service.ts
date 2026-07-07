@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { fetchListingLocation } from "@/lib/bazos-rss";
 import { fetchFilteredListings } from "@/lib/rss-fetcher";
 import { sendPushNotification } from "@/lib/push";
 import { sleep } from "@/lib/utils";

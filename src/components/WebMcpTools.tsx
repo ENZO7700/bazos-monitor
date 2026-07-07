@@ -2,9 +2,18 @@
 
 import { useEffect } from "react";
 import { runManualPoll } from "@/app/actions/poll";
+import {
+  injectOriginTrialToken,
+  isThirdPartyOriginTrialToken,
+} from "@/lib/webmcp-token";
 
 export function WebMcpTools() {
   useEffect(() => {
+    const token = process.env.NEXT_PUBLIC_WEBMCP_ORIGIN_TRIAL_TOKEN;
+    if (token && isThirdPartyOriginTrialToken(token)) {
+      injectOriginTrialToken(token);
+    }
+
     const modelContext = document.modelContext;
     if (!modelContext?.registerTool) return;
 

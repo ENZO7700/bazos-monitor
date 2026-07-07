@@ -7,8 +7,6 @@ const withSerwist = withSerwistInit({
   disable: process.env.NODE_ENV === "development",
 });
 
-const webmcpOriginTrialToken = process.env.NEXT_PUBLIC_WEBMCP_ORIGIN_TRIAL_TOKEN;
-
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
@@ -18,23 +16,6 @@ const nextConfig: NextConfig = {
         pathname: "/img/**",
       },
     ],
-  },
-  async headers() {
-    if (!webmcpOriginTrialToken) {
-      return [];
-    }
-
-    return [
-      {
-        source: "/(.*)",
-        headers: [
-          {
-            key: "Permissions-Policy",
-            value: "tools=(self)",
-          },
-        ],
-      },
-    ];
   },
 };
 

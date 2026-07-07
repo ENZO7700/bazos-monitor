@@ -40,15 +40,9 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const webmcpOriginTrialToken = process.env.NEXT_PUBLIC_WEBMCP_ORIGIN_TRIAL_TOKEN;
-
   return (
     <html lang="sk" className="dark">
-      <head>
-        {webmcpOriginTrialToken ? (
-          <meta httpEquiv="origin-trial" content={webmcpOriginTrialToken} />
-        ) : null}
-      </head>
+      <head />
       <body
         suppressHydrationWarning
         className={`${geistSans.variable} ${geistMono.variable} min-h-screen font-sans`}

@@ -32,11 +32,18 @@ check(appShell.includes('id="main-content"'), "AppShell must expose #main-conten
 const watchForm = readFileSync(join(root, "src/components/WatchForm.tsx"), "utf8");
 check(watchForm.includes('toolname="create_watch"'), "WatchForm must expose create_watch tool");
 
-const nextConfig = readFileSync(join(root, "next.config.ts"), "utf8");
+const middleware = readFileSync(join(root, "src/middleware.ts"), "utf8");
 check(
-  nextConfig.includes("NEXT_PUBLIC_WEBMCP_ORIGIN_TRIAL_TOKEN") &&
-    nextConfig.includes("tools=(self)"),
-  "next.config.ts must gate Permissions-Policy on NEXT_PUBLIC_WEBMCP_ORIGIN_TRIAL_TOKEN"
+  middleware.includes("getWebMcpResponseHeaders") &&
+    middleware.includes("NEXT_PUBLIC_WEBMCP_ORIGIN_TRIAL_TOKEN"),
+  "middleware.ts must gate WebMCP headers on NEXT_PUBLIC_WEBMCP_ORIGIN_TRIAL_TOKEN"
+);
+
+const webmcpToken = readFileSync(join(root, "src/lib/webmcp-token.ts"), "utf8");
+check(
+  webmcpToken.includes("isThirdPartyOriginTrialToken") &&
+    webmcpToken.includes("Permissions-Policy"),
+  "webmcp-token.ts must skip Permissions-Policy for third-party tokens"
 );
 
 const webmcpTools = readFileSync(join(root, "src/components/WebMcpTools.tsx"), "utf8");
