@@ -124,18 +124,27 @@ Experimentálna podpora pre AI agentov (Chrome 150+, Lighthouse kategória `agen
 - A11y: skip link, `id="main-content"`, `aria-current` na navigácii, labely na formulároch
 - **Declarative WebMCP** na `/watches/new` — formulár s `toolname="create_watch"`
 - **Imperative WebMCP** — globálne nástroje: `poll_listings`, `list_watches`, `get_stats`, `navigate_listings`
-- `Permissions-Policy: tools=(self)` v `next.config.ts`
+- `Permissions-Policy: tools=(self)` + `Origin-Trial` cez [`src/middleware.ts`](src/middleware.ts) (len pre first-party token)
 
 ### Origin trial token (voliteľné)
 
-1. Registrácia: [Chrome Origin Trials — WebMCP](https://developer.chrome.com/origintrials#/register_trial/4163014905550602241)
-2. Nastav vo Vercel:
+1. Kompletný setup (odporúčané):
 
 ```bash
-vercel env add NEXT_PUBLIC_WEBMCP_ORIGIN_TRIAL_TOKEN production
+npm run webmcp:setup
 ```
 
-Token sa vkladá ako `<meta httpEquiv="origin-trial">` v root layoute.
+Otvorí Chrome Origin Trials, uloží token do `.deploy-secrets` / Vercel, deployne a overí produkciu.
+
+2. Manuálne kroky:
+   - Registrácia: [Chrome Origin Trials — WebMCP](https://developer.chrome.com/origintrials#/register_trial/4163014905550602241)
+   - **Web origin:** `https://bazos-monitor.vercel.app`
+   - **Third party:** **No** (pri `Yes` Chrome hlási chybu `Permissions-Policy: tools`)
+   - Token ulož: `npm run webmcp:token -- "TOKEN"` alebo prvý riadok v `tokenchrome.md`
+   - Deploy: `npm run vercel:deploy`
+   - Overenie: `npm run webmcp:verify`
+
+Token sa posiela ako HTTP hlavičky (`Origin-Trial`, `Permissions-Policy`) cez middleware. Third-party tokeny sa na vlastnej doméne neaktivujú — kód ich zámerne preskočí.
 
 ### Lokálny vývoj
 

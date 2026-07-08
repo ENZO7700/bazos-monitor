@@ -5,22 +5,52 @@
  * Registrácia tokenu (jednorazovo, web + Google login):
  *   npm run webmcp:register
  *
- * Nastavenie tokenu (CLI):
+ * Kompletný flow (registrácia → env → Vercel → deploy → verify):
+ *   npm run webmcp:setup
+ *
+ * Len uloženie tokenu:
  *   npm run webmcp:token -- "TvojOriginTrialToken..."
  *   echo "TvojToken" | npm run webmcp:token
- *   npm run webmcp:token   # interaktívny prompt
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { join } from "node:path";
+import {
+  isThirdPartyOriginTrialToken,
+  parseOriginTrialPayload,
+} from "../src/lib/webmcp-token.ts";
 
 const KEY = "NEXT_PUBLIC_WEBMCP_ORIGIN_TRIAL_TOKEN";
 const REGISTER_URL =
   "https://developer.chrome.com/origintrials#/register_trial/4163014905550602241";
-const ORIGIN = "https://bazos-monitor.vercel.app";
+const DEFAULT_ORIGIN = "https://bazos-monitor.vercel.app";
 const root = process.cwd();
 const secretsPath = join(root, ".deploy-secrets");
+const tokenFilePath = join(root, "tokenchrome.md");
+
+function getExpectedOrigin() {
+  if (!existsSync(secretsPath)) return DEFAULT_ORIGIN;
+  for (const line of readFileSync(secretsPath, "utf8").split("\n")) {
+    const trimmed = line.trim();
+    if (trimmed.startsWith("PRODUCTION_URL=")) {
+      return trimmed.slice("PRODUCTION_URL=".length).trim() || DEFAULT_ORIGIN;
+    }
+  }
+  return DEFAULT_ORIGIN;
+}
+
+function normalizeOrigin(url) {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol === "https:" && parsed.port === "443") {
+      parsed.port = "";
+    }
+    return parsed.origin;
+  } catch {
+    return url.replace(/\/$/, "").replace(/:443$/, "");
+  }
+}
 
 function upsertEnvVar(filePath, key, value) {
   let contents = existsSync(filePath) ? readFileSync(filePath, "utf8") : "";
@@ -45,6 +75,19 @@ async function readTokenFromStdin() {
   }
   const value = Buffer.concat(chunks).toString("utf8").trim();
   return value || null;
+}
+
+function readTokenFromFile() {
+  if (!existsSync(tokenFilePath)) return null;
+
+  for (const line of readFileSync(tokenFilePath, "utf8").split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    if (trimmed.length >= 50 && trimmed.includes("/")) {
+      return trimmed;
+    }
+  }
+  return null;
 }
 
 async function promptToken() {
@@ -74,60 +117,85 @@ function openRegistrationPage() {
   }
 }
 
-async function main() {
-  const args = process.argv.slice(2);
+function printRegistrationInstructions(origin) {
+  console.error("\n=== Chrome Origin Trials — vyplň formulár ===");
+  console.error(`  Web origin:   ${origin}`);
+  console.error("  Third party:  No  (dôležité!)");
+  console.error("  Match subdomains: voliteľné (Yes je OK)");
+  console.error(`\nAk sa stránka neotvorí: ${REGISTER_URL}\n`);
+}
 
-  if (args[0] === "--register-only") {
-    console.error(`Otváram registráciu pre origin: ${ORIGIN}`);
-    console.error(`Ak sa stránka neotvorí: ${REGISTER_URL}`);
-    openRegistrationPage();
-    console.error("\nPo registrácii spusti:");
-    console.error('  npm run webmcp:token -- "TvojToken"');
-    return;
-  }
-
-  let token = args[0]?.trim() || process.env.WEBMCP_ORIGIN_TRIAL_TOKEN?.trim() || null;
-
+function validateToken(token, { strict = false } = {}) {
   if (!token) {
-    token = await readTokenFromStdin();
-  }
-
-  if (!token) {
-    console.error("Token nebol zadaný. Otváram Chrome Origin Trials registráciu...\n");
-    console.error(`Origin (presne): ${ORIGIN}`);
-    openRegistrationPage();
-    token = await promptToken();
-  }
-
-  if (!token) {
-    console.error("Chýba token. Ukončujem.");
+    console.error("Chýba token.");
     process.exit(1);
   }
 
   if (token.length < 20) {
-    console.error("Token vyzerá príliš krátko — skontroluj skopírovanú hodnotu.");
+    console.error("Token vyzerá príliš krátky — skontroluj skopírovanú hodnotu.");
     process.exit(1);
   }
 
-  const slash = token.lastIndexOf("/");
-  if (slash !== -1) {
-    try {
-      const payload = JSON.parse(
-        Buffer.from(token.slice(slash + 1), "base64").toString("utf8")
-      );
-      if (payload.isThirdParty === true) {
-        console.warn(
-          "\n⚠ Token je registrovaný ako Third party. Na vlastnej doméne použite Third party: No,"
-        );
-        console.warn(
-          "  inak Chrome vypíše chybu Permissions-Policy a WebMCP trial sa neaktivuje.\n"
-        );
+  const payload = parseOriginTrialPayload(token);
+  const expectedOrigin = normalizeOrigin(getExpectedOrigin());
+
+  if (isThirdPartyOriginTrialToken(token)) {
+    const message =
+      "Token je registrovaný ako Third party. Zaregistruj znova s Third party: No pre " +
+      expectedOrigin;
+
+    if (strict) {
+      console.error(`\n✗ ${message}`);
+      process.exit(1);
+    }
+
+    console.warn(`\n⚠ ${message}\n`);
+  }
+
+  if (payload?.origin) {
+    const tokenOrigin = normalizeOrigin(payload.origin);
+    if (tokenOrigin !== expectedOrigin) {
+      const message = `Token origin ${tokenOrigin} nesedí s očakávaným ${expectedOrigin}`;
+      if (strict) {
+        console.error(`\n✗ ${message}`);
+        process.exit(1);
       }
-    } catch {
-      // ignore malformed payload
+      console.warn(`\n⚠ ${message}\n`);
+    } else {
+      console.log(`✓ Token origin: ${tokenOrigin}`);
     }
   }
 
+  if (strict && payload) {
+    console.log(`✓ First-party token, feature: ${payload.feature ?? "WebMCP"}`);
+  }
+}
+
+function runNpm(script) {
+  const result = spawnSync("npm", ["run", script], { stdio: "inherit", cwd: root });
+  if (result.status !== 0) process.exit(result.status ?? 1);
+}
+
+async function resolveToken(args, { setup = false } = {}) {
+  const positional = args.filter((a) => !a.startsWith("--"));
+  let token =
+    positional[0]?.trim() || process.env.WEBMCP_ORIGIN_TRIAL_TOKEN?.trim() || null;
+
+  if (!token) token = await readTokenFromStdin();
+  if (!token) token = readTokenFromFile();
+
+  if (!token) {
+    const origin = getExpectedOrigin();
+    console.error(setup ? "Spúšťam WebMCP setup — potrebujem nový token.\n" : "Token nebol zadaný.\n");
+    printRegistrationInstructions(origin);
+    openRegistrationPage();
+    token = await promptToken();
+  }
+
+  return token;
+}
+
+async function saveAndSync(token) {
   if (!existsSync(secretsPath)) {
     console.error("Chýba .deploy-secrets — najprv spusti: npm run secrets:generate");
     process.exit(1);
@@ -136,14 +204,40 @@ async function main() {
   upsertEnvVar(secretsPath, KEY, token);
   console.log(`✓ ${KEY} uložený do .deploy-secrets`);
 
-  const setup = spawnSync("npm", ["run", "env:setup"], { stdio: "inherit", cwd: root });
-  if (setup.status !== 0) process.exit(setup.status ?? 1);
+  runNpm("env:setup");
+  runNpm("vercel:env");
+}
 
-  const sync = spawnSync("npm", ["run", "vercel:env"], { stdio: "inherit", cwd: root });
-  if (sync.status !== 0) process.exit(sync.status ?? 1);
+async function main() {
+  const args = process.argv.slice(2);
+  const setup = args.includes("--setup");
 
-  console.log("\nHotovo. Pre aktiváciu na produkcii redeploy:");
+  if (args.includes("--register-only")) {
+    const origin = getExpectedOrigin();
+    printRegistrationInstructions(origin);
+    openRegistrationPage();
+    console.error('\nPo registrácii spusti: npm run webmcp:setup -- "TvojToken"');
+    return;
+  }
+
+  const token = await resolveToken(args, { setup });
+  validateToken(token, { strict: setup });
+
+  await saveAndSync(token);
+
+  if (setup) {
+    console.log("\n→ Deploy na produkciu...");
+    runNpm("vercel:deploy");
+
+    console.log("\n→ Overenie produkcie...");
+    runNpm("webmcp:verify");
+    console.log("\n✓ WebMCP setup hotový.");
+    return;
+  }
+
+  console.log("\nHotovo. Pre aktiváciu na produkcii:");
   console.log("  npm run vercel:deploy");
+  console.log("  npm run webmcp:verify");
 }
 
 main().catch((error) => {

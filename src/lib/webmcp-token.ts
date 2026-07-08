@@ -5,12 +5,13 @@ export interface OriginTrialPayload {
 }
 
 export function parseOriginTrialPayload(token: string): OriginTrialPayload | null {
-  const slash = token.lastIndexOf("/");
-  if (slash === -1) return null;
+  // Payload is base64 JSON and always starts with "eyJ" (i.e. `{`).
+  const payloadStart = token.lastIndexOf("eyJ");
+  if (payloadStart === -1) return null;
 
   try {
     return JSON.parse(
-      Buffer.from(token.slice(slash + 1), "base64").toString("utf8")
+      Buffer.from(token.slice(payloadStart), "base64").toString("utf8")
     ) as OriginTrialPayload;
   } catch {
     return null;

@@ -26,5 +26,5 @@ run("Lokálny .env", ["run", "env:setup"]);
 run("Sync Vercel + GitHub", ["run", "vercel:env"]);
 
 console.log("\n✓ Env bootstrap hotový.");
-console.log("  WebMCP token: npm run webmcp:token -- \"TOKEN\"");
+console.log("  WebMCP setup: npm run webmcp:setup");
 console.log("  Deploy:       npm run vercel:deploy");
