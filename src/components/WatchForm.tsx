@@ -18,13 +18,21 @@ import { BAZOS_CATEGORIES } from "@/lib/categories";
 import { buildRssUrl } from "@/lib/bazos-rss";
 import { createWatch } from "@/lib/api";
 
-export function WatchForm() {
+export interface WatchFormDefaults {
+  name?: string;
+  category?: string;
+  keywords?: string;
+  minPrice?: string;
+  maxPrice?: string;
+}
+
+export function WatchForm({ defaultValues }: { defaultValues?: WatchFormDefaults }) {
   const router = useRouter();
-  const [name, setName] = useState("");
-  const [category, setCategory] = useState("mo");
-  const [keywordsInput, setKeywordsInput] = useState("");
-  const [minPrice, setMinPrice] = useState("");
-  const [maxPrice, setMaxPrice] = useState("");
+  const [name, setName] = useState(defaultValues?.name ?? "");
+  const [category, setCategory] = useState(defaultValues?.category ?? "mo");
+  const [keywordsInput, setKeywordsInput] = useState(defaultValues?.keywords ?? "");
+  const [minPrice, setMinPrice] = useState(defaultValues?.minPrice ?? "");
+  const [maxPrice, setMaxPrice] = useState(defaultValues?.maxPrice ?? "");
 
   const mutation = useMutation({
     mutationFn: createWatch,

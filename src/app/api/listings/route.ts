@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { apiErrorResponse } from "@/lib/api-error";
 
 export async function GET(request: Request) {
   try {
@@ -20,7 +21,6 @@ export async function GET(request: Request) {
 
     return NextResponse.json(listings);
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to fetch listings";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return apiErrorResponse(error);
   }
 }

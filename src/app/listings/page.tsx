@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ListingCard } from "@/components/ListingCard";
+import { QueryErrorBanner } from "@/components/QueryErrorBanner";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -41,12 +42,12 @@ export default function ListingsPage() {
     setListingsPrefs({ watchFilter, unreadOnly });
   }, [watchFilter, unreadOnly, prefsLoaded]);
 
-  const { data: watches } = useQuery({
+  const { data: watches, isError: watchesError } = useQuery({
     queryKey: ["watches"],
     queryFn: getWatches,
   });
 
-  const { data: listings, isLoading } = useQuery({
+  const { data: listings, isLoading, isError: listingsError } = useQuery({
     queryKey: ["listings", { watchFilter, unreadOnly }],
     queryFn: () =>
       getListings({
@@ -99,6 +100,15 @@ export default function ListingsPage() {
         title="Inzeráty"
         description="Všetky nájdené inzeráty zo sledovaní"
       />
+
+      {(watchesError || listingsError) && (
+        <QueryErrorBanner
+          onRetry={() => {
+            void queryClient.invalidateQueries({ queryKey: ["watches"] });
+            void queryClient.invalidateQueries({ queryKey: ["listings"] });
+          }}
+        />
+      )}
 
       <div className="flex flex-wrap gap-3">
         <Select value={watchFilter} onValueChange={setWatchFilter}>

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { apiErrorResponse } from "@/lib/api-error";
 import { createWatchSchema } from "@/lib/validations";
 
 export async function GET() {
@@ -10,8 +11,7 @@ export async function GET() {
     });
     return NextResponse.json(watches);
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to fetch watches";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return apiErrorResponse(error);
   }
 }
 

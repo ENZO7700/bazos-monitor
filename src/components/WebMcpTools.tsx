@@ -3,6 +3,10 @@
 import { useEffect } from "react";
 import { runManualPoll } from "@/app/actions/poll";
 import {
+  buildWatchPrefillUrl,
+  parseWatchIntent,
+} from "@/lib/parse-watch-intent";
+import {
   injectOriginTrialToken,
   isThirdPartyOriginTrialToken,
 } from "@/lib/webmcp-token";
@@ -16,6 +20,57 @@ export function WebMcpTools() {
 
     const modelContext = document.modelContext;
     if (!modelContext?.registerTool) return;
+
+    modelContext.registerTool({
+      name: "quick_start_watch",
+      description:
+        "Vytvorí sledovanie z prirodzeného textu (napr. iPhone 15 pod 400€). Pri nejasnom vstupe vráti odkaz na formulár.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          query: {
+            type: "string",
+            description: "Čo používateľ hľadá, napr. iPhone 14 pod 350€",
+          },
+        },
+        required: ["query"],
+      },
+      execute: async (input: { query?: string }) => {
+        const query = input.query?.trim() ?? "";
+        if (!query) throw new Error("Chýba parameter query");
+
+        const intent = parseWatchIntent(query);
+        if (intent.confidence === "low") {
+          return {
+            action: "prefill",
+            url: buildWatchPrefillUrl(intent),
+            intent,
+          };
+        }
+
+        const response = await fetch("/api/watches", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: intent.name,
+            category: intent.category,
+            keywords: intent.keywords,
+            minPrice: intent.minPrice,
+            maxPrice: intent.maxPrice,
+          }),
+        });
+
+        if (!response.ok) {
+          const err = await response.json().catch(() => ({ error: response.statusText }));
+          throw new Error(err.error ?? "Nepodarilo sa vytvoriť sledovanie");
+        }
+
+        const watch = await response.json();
+        const poll = await runManualPoll().catch(() => null);
+
+        return { action: "created", watch, poll };
+      },
+    });
 
     modelContext.registerTool({
       name: "poll_listings",

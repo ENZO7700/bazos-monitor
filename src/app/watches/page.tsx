@@ -1,16 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { WatchCard } from "@/components/WatchCard";
+import { QueryErrorBanner } from "@/components/QueryErrorBanner";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getWatches } from "@/lib/api";
 
 export default function WatchesPage() {
-  const { data: watches, isLoading } = useQuery({
+  const queryClient = useQueryClient();
+  const { data: watches, isLoading, isError } = useQuery({
     queryKey: ["watches"],
     queryFn: getWatches,
   });
@@ -29,6 +31,14 @@ export default function WatchesPage() {
           </Button>
         }
       />
+
+      {isError && (
+        <QueryErrorBanner
+          onRetry={() => {
+            void queryClient.invalidateQueries({ queryKey: ["watches"] });
+          }}
+        />
+      )}
 
       {isLoading ? (
         <div className="grid gap-4 sm:grid-cols-2">

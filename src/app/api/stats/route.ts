@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { apiErrorResponse } from "@/lib/api-error";
 import { startOfDay } from "date-fns";
 
 export async function GET() {
@@ -14,7 +15,6 @@ export async function GET() {
 
     return NextResponse.json({ activeWatches, newToday, unread });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Failed to fetch stats";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return apiErrorResponse(error);
   }
 }

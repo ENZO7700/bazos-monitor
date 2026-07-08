@@ -47,7 +47,13 @@ check(
 );
 
 const webmcpTools = readFileSync(join(root, "src/components/WebMcpTools.tsx"), "utf8");
-for (const tool of ["poll_listings", "list_watches", "get_stats", "navigate_listings"]) {
+for (const tool of [
+  "quick_start_watch",
+  "poll_listings",
+  "list_watches",
+  "get_stats",
+  "navigate_listings",
+]) {
   check(webmcpTools.includes(tool), `WebMcpTools must register ${tool}`);
 }
 

@@ -41,6 +41,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
             staleTime: 30_000,
             refetchOnWindowFocus: true,
             gcTime: 1000 * 60 * 60 * 24,
+            retry: 1,
+            retryDelay: 1000,
           },
         },
       })
@@ -51,10 +53,16 @@ export function Providers({ children }: { children: React.ReactNode }) {
       client={queryClient}
       persistOptions={{
         persister,
+        buster: "rq-v2",
         dehydrateOptions: {
           shouldDehydrateQuery: (query) => {
             const key = query.queryKey[0];
-            return key === "watches" || key === "listings" || key === "stats";
+            if (key !== "watches" && key !== "listings" && key !== "stats") {
+              return false;
+            }
+            return (
+              query.state.status === "success" && query.state.fetchStatus === "idle"
+            );
           },
         },
       }}

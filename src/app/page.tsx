@@ -2,24 +2,30 @@
 
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { RefreshCw, Plus } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { runManualPoll } from "@/app/actions/poll";
 import { Button } from "@/components/ui/button";
 import { ListingCard } from "@/components/ListingCard";
 import { StatsCards } from "@/components/StatsCards";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Skeleton } from "@/components/ui/skeleton";
+import { WatchQuickStart } from "@/components/WatchQuickStart";
+import { QueryErrorBanner } from "@/components/QueryErrorBanner";
 import { getListings, getStats, markListingRead } from "@/lib/api";
 
 export default function DashboardPage() {
   const queryClient = useQueryClient();
 
-  const { data: stats, isLoading: statsLoading } = useQuery({
+  const { data: stats, isLoading: statsLoading, isError: statsError } = useQuery({
     queryKey: ["stats"],
     queryFn: getStats,
   });
 
-  const { data: listings, isLoading: listingsLoading } = useQuery({
+  const {
+    data: listings,
+    isLoading: listingsLoading,
+    isError: listingsError,
+  } = useQuery({
     queryKey: ["listings", { limit: 6 }],
     queryFn: () => getListings({ limit: 6 }),
   });
@@ -41,29 +47,35 @@ export default function DashboardPage() {
     },
   });
 
+  const hasWatches = (stats?.activeWatches ?? 0) > 0;
+  const hasQueryError = statsError || listingsError;
+
   return (
     <div className="space-y-8">
+      <WatchQuickStart compact={hasWatches} />
+
+      {hasQueryError && (
+        <QueryErrorBanner
+          onRetry={() => {
+            void queryClient.invalidateQueries({ queryKey: ["stats"] });
+            void queryClient.invalidateQueries({ queryKey: ["listings"] });
+          }}
+        />
+      )}
+
       <PageHeader
-        title="Dashboard"
-        description="Prehľad sledovaných inzerátov na Bazoši"
+        title="Bazoš Monitor"
+        description="Povedz čo hľadáš — my to budeme sledovať"
         actions={
-          <>
-            <Button
-              variant="outline"
-              className="w-full sm:w-auto"
-              onClick={() => pollMutation.mutate()}
-              disabled={pollMutation.isPending}
-            >
-              <RefreshCw className={`h-4 w-4 ${pollMutation.isPending ? "animate-spin" : ""}`} />
-              Obnoviť teraz
-            </Button>
-            <Button asChild className="w-full sm:w-auto">
-              <Link href="/watches/new">
-                <Plus className="h-4 w-4" />
-                Nové sledovanie
-              </Link>
-            </Button>
-          </>
+          <Button
+            variant="outline"
+            className="w-full sm:w-auto"
+            onClick={() => pollMutation.mutate()}
+            disabled={pollMutation.isPending}
+          >
+            <RefreshCw className={`h-4 w-4 ${pollMutation.isPending ? "animate-spin" : ""}`} />
+            Obnoviť teraz
+          </Button>
         }
       />
 
@@ -120,10 +132,9 @@ export default function DashboardPage() {
           </div>
         ) : (
           <div className="rounded-xl border border-dashed border-border p-12 text-center">
-            <p className="text-muted-foreground">Zatiaľ žiadne inzeráty.</p>
-            <Button asChild className="mt-4">
-              <Link href="/watches/new">Vytvoriť prvé sledovanie</Link>
-            </Button>
+            <p className="text-muted-foreground">
+              Zatiaľ žiadne inzeráty. Vyber šablónu vyššie alebo napíš čo hľadáš.
+            </p>
           </div>
         )}
       </section>
