@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Sync .deploy-secrets → Vercel production env (bez bash source — tokeny s + / = zostanú intact).
+ * Sync .deploy-secrets → Vercel production + preview env (bez bash source — tokeny s + / = zostanú intact).
  * Usage: node scripts/push-vercel-env.mjs
  */
 import { spawnSync } from "node:child_process";
@@ -65,30 +65,38 @@ function linkVercel() {
   }
 }
 
-function pushEnv(name, value, target = "production") {
+function pushEnv(name, value, targets = ["production"]) {
   if (!value) {
     console.log(`  skip ${name} (empty)`);
     return 0;
   }
 
-  let status = run(
-    "vercel",
-    ["env", "add", name, target, "--force", "--scope", VERCEL_SCOPE],
-    value
-  );
-  if (status !== 0) {
-    status = run(
+  let lastStatus = 0;
+  for (const target of targets) {
+    let status = run(
       "vercel",
-      ["env", "add", name, target, "--scope", VERCEL_SCOPE],
+      ["env", "add", name, target, "--force", "--scope", VERCEL_SCOPE],
       value
     );
+    if (status !== 0) {
+      status = run(
+        "vercel",
+        ["env", "add", name, target, "--scope", VERCEL_SCOPE],
+        value
+      );
+    }
+
+    if (status === 0) {
+      console.log(`  set ${name} (${target})`);
+    } else {
+      lastStatus = status;
+    }
   }
 
-  if (status === 0) {
-    console.log(`  set ${name} (${target})`);
-  }
-  return status;
+  return lastStatus;
 }
+
+const VERCEL_ENV_TARGETS = ["production", "preview"];
 
 function syncGitHub(vars) {
   const cronSecret = vars.get("CRON_SECRET");
@@ -117,10 +125,10 @@ function main() {
   const vars = parseDeploySecrets(secretsPath);
   linkVercel();
 
-  console.log("Syncing Vercel production env from .deploy-secrets...");
+  console.log("Syncing Vercel production + preview env from .deploy-secrets...");
   let failed = false;
   for (const key of VERCEL_KEYS) {
-    const status = pushEnv(key, vars.get(key) ?? "");
+    const status = pushEnv(key, vars.get(key) ?? "", VERCEL_ENV_TARGETS);
     if (status !== 0) failed = true;
   }
 
