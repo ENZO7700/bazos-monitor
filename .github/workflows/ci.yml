@@ -29,9 +29,9 @@ jobs:
       DATABASE_URL: postgresql://user:password@localhost:5433/bazos_monitor?schema=public
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -79,9 +79,9 @@ jobs:
       PLAYWRIGHT_PORT: "3099"
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
