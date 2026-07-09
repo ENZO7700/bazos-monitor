@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 const pages = [
-  { path: "/", heading: "Dashboard" },
+  { path: "/", heading: "Bazoš Monitor" },
   { path: "/watches", heading: "Sledovania" },
   { path: "/listings", heading: "Inzeráty" },
   { path: "/settings", heading: "Nastavenia" },

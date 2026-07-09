@@ -10,7 +10,8 @@ test.describe("Dashboard", () => {
     await expect(page.getByText("Neprečítané")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Najnovšie inzeráty" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Obnoviť teraz" })).toBeVisible();
-    await expect(page.getByRole("main").getByRole("link", { name: "Nové sledovanie" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Čo hľadáš?" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Vlastné nastavenie" })).toBeVisible();
   });
 
   test("refresh button triggers poll without error", async ({ page }) => {
