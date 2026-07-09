@@ -1,6 +1,7 @@
 import { readFileSync, existsSync } from "node:fs";
 
 const reportPath = process.argv[2] ?? "./lighthouse-agentic.json";
+const minScore = Number(process.env.AGENTIC_MIN_SCORE ?? "0");
 
 if (!existsSync(reportPath)) {
   console.error(`Report not found: ${reportPath}`);
@@ -18,8 +19,15 @@ if (!category) {
 
 const score = category.score ?? 0;
 const auditRefs = category.auditRefs ?? [];
+const clsAudit = report.audits?.["cumulative-layout-shift"];
+const clsValue = clsAudit?.numericValue;
 
 console.log(`Agentic browsing pass ratio: ${score} (${Math.round(score * 100)}%)`);
+
+if (clsValue != null) {
+  console.log(`Cumulative Layout Shift: ${clsValue.toFixed(3)} (audit score: ${clsAudit?.score ?? "n/a"})`);
+}
+
 console.log("");
 
 const criticalIds = new Set([
@@ -54,6 +62,19 @@ if (criticalFailures > 0) {
   process.exit(1);
 }
 
+if (clsValue != null && clsValue > 0.1) {
+  console.warn(`\nWarning: CLS ${clsValue.toFixed(3)} exceeds 0.1 target.`);
+}
+
+if (score < 0.95) {
+  console.warn(`\nWarning: agentic browsing score below 95% target (current: ${Math.round(score * 100)}%).`);
+}
+
 if (score < 0.5) {
   console.warn("\nWarning: agentic browsing score below 50% (partial readiness).");
+}
+
+if (minScore > 0 && score < minScore) {
+  console.error(`\nScore ${score} is below AGENTIC_MIN_SCORE=${minScore}.`);
+  process.exit(1);
 }

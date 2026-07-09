@@ -4,7 +4,7 @@ test.describe("Dashboard", () => {
   test("shows stats cards and latest listings section", async ({ page }) => {
     await page.goto("/");
 
-    await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Bazoš Monitor" })).toBeVisible();
     await expect(page.getByText("Aktívne sledovania")).toBeVisible();
     await expect(page.getByText("Nové dnes")).toBeVisible();
     await expect(page.getByText("Neprečítané")).toBeVisible();

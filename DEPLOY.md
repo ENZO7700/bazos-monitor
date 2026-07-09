@@ -157,7 +157,22 @@ PRODUCTION_URL=https://bazos-monitor.vercel.app npm run agentic:lighthouse
 npm run agentic:score
 ```
 
-**Poznámka:** Agentic skóre je **fractional pass ratio** (0–1), nie klasické 0–100. WebMCP audity môžu v CI zlyhať bez origin trial tokenu — workflow [`.github/workflows/lighthouse-agentic.yml`](.github/workflows/lighthouse-agentic.yml) beží manuálne (`workflow_dispatch`) alebo týždenne a neblokuje deploy (`continue-on-error: true`).
+**Poznámka:** Agentic skóre je **fractional pass ratio** (0–1), nie klasické 0–100. Baseline po fáze 1: **0.78**, cieľ **≥ 0.95** (CLS pass na homepage). WebMCP audity môžu v CI zlyhať bez origin trial tokenu — workflow [`.github/workflows/lighthouse-agentic.yml`](.github/workflows/lighthouse-agentic.yml) beží manuálne (`workflow_dispatch`) alebo týždenne a neblokuje deploy (`continue-on-error: true`).
+
+Iterácia po deployi:
+
+```bash
+PRODUCTION_URL=https://bazos-monitor.vercel.app npm run agentic:lighthouse
+npm run agentic:score
+# voliteľne striktný lokálny prah:
+AGENTIC_MIN_SCORE=0.95 npm run agentic:score
+```
+
+Audit deklaratívneho `create_watch` formulára:
+
+```bash
+PRODUCTION_URL=https://bazos-monitor.vercel.app/watches/new npm run agentic:lighthouse
+```
 
 ## 9. Go-live checklist
 
@@ -168,6 +183,7 @@ npm run agentic:score
 - [ ] GitHub Actions cron + secrets
 - [ ] VAPID keys (ak chceš push)
 - [ ] Lighthouse PWA installable
+- [ ] Agentic browsing score ≥ 0.95 (CLS pass na homepage)
 - [ ] `llms.txt` dostupný na `/llms.txt`
 - [ ] `/api/health` vracia OK
 - [ ] Manuálny poll z Dashboardu funguje (server action)

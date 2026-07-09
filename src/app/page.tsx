@@ -7,11 +7,13 @@ import { runManualPoll } from "@/app/actions/poll";
 import { Button } from "@/components/ui/button";
 import { ListingCard } from "@/components/ListingCard";
 import { StatsCards } from "@/components/StatsCards";
+import { StatsCardsSkeleton } from "@/components/StatsCardsSkeleton";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Skeleton } from "@/components/ui/skeleton";
 import { WatchQuickStart } from "@/components/WatchQuickStart";
 import { QueryErrorBanner } from "@/components/QueryErrorBanner";
 import { getListings, getStats, markListingRead } from "@/lib/api";
+import { cn } from "@/lib/utils";
 
 export default function DashboardPage() {
   const queryClient = useQueryClient();
@@ -47,12 +49,21 @@ export default function DashboardPage() {
     },
   });
 
-  const hasWatches = (stats?.activeWatches ?? 0) > 0;
   const hasQueryError = statsError || listingsError;
+
+  const pollMessage = pollMutation.isError
+    ? "Obnovenie zlyhalo. Skús znova alebo skontroluj databázu."
+    : pollMutation.isSuccess
+      ? `Spracovaných ${pollMutation.data.watchesProcessed} sledovaní, ${pollMutation.data.newListings} nových inzerátov`
+      : null;
+
+  const pollTone = pollMutation.isError
+    ? "border-destructive/30 bg-destructive/10 text-destructive"
+    : "border-primary/30 bg-primary/10 text-primary";
 
   return (
     <div className="space-y-8">
-      <WatchQuickStart compact={hasWatches} />
+      <WatchQuickStart />
 
       {hasQueryError && (
         <QueryErrorBanner
@@ -79,25 +90,16 @@ export default function DashboardPage() {
         }
       />
 
-      {pollMutation.isError && (
-        <p className="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-2 text-sm text-destructive">
-          Obnovenie zlyhalo. Skús znova alebo skontroluj databázu.
-        </p>
-      )}
-
-      {pollMutation.isSuccess && (
-        <p className="rounded-md border border-primary/30 bg-primary/10 px-4 py-2 text-sm text-primary">
-          Spracovaných {pollMutation.data.watchesProcessed} sledovaní,{" "}
-          {pollMutation.data.newListings} nových inzerátov
-        </p>
-      )}
+      <div className="min-h-[2.75rem]" aria-live="polite">
+        {pollMessage ? (
+          <p className={cn("rounded-md border px-4 py-2 text-sm", pollTone)}>
+            {pollMessage}
+          </p>
+        ) : null}
+      </div>
 
       {statsLoading ? (
-        <div className="grid gap-4 sm:grid-cols-3">
-          {[1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-24" />
-          ))}
-        </div>
+        <StatsCardsSkeleton />
       ) : stats ? (
         <StatsCards
           activeWatches={stats.activeWatches}
@@ -114,29 +116,31 @@ export default function DashboardPage() {
           </Button>
         </div>
 
-        {listingsLoading ? (
-          <div className="grid gap-4 sm:grid-cols-2">
-            {[1, 2, 3, 4].map((i) => (
-              <Skeleton key={i} className="h-28" />
-            ))}
-          </div>
-        ) : listings && listings.length > 0 ? (
-          <div className="grid gap-4 sm:grid-cols-2">
-            {listings.map((listing) => (
-              <ListingCard
-                key={listing.id}
-                listing={listing}
-                onMarkRead={(id) => markReadMutation.mutate(id)}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="rounded-xl border border-dashed border-border p-12 text-center">
-            <p className="text-muted-foreground">
-              Zatiaľ žiadne inzeráty. Vyber šablónu vyššie alebo napíš čo hľadáš.
-            </p>
-          </div>
-        )}
+        <div className="min-h-[15rem]">
+          {listingsLoading ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {[1, 2, 3, 4].map((i) => (
+                <Skeleton key={i} className="min-h-[7rem]" />
+              ))}
+            </div>
+          ) : listings && listings.length > 0 ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {listings.map((listing) => (
+                <ListingCard
+                  key={listing.id}
+                  listing={listing}
+                  onMarkRead={(id) => markReadMutation.mutate(id)}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="flex min-h-[15rem] items-center justify-center rounded-xl border border-dashed border-border p-12 text-center">
+              <p className="text-muted-foreground">
+                Zatiaľ žiadne inzeráty. Vyber šablónu vyššie alebo napíš čo hľadáš.
+              </p>
+            </div>
+          )}
+        </div>
       </section>
     </div>
   );

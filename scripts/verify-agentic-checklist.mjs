@@ -32,6 +32,12 @@ check(appShell.includes('id="main-content"'), "AppShell must expose #main-conten
 const watchForm = readFileSync(join(root, "src/components/WatchForm.tsx"), "utf8");
 check(watchForm.includes('toolname="create_watch"'), "WatchForm must expose create_watch tool");
 
+const watchQuickStart = readFileSync(join(root, "src/components/WatchQuickStart.tsx"), "utf8");
+check(
+  watchQuickStart.includes('toolname="quick_start_watch"'),
+  "WatchQuickStart must expose quick_start_watch tool"
+);
+
 const middleware = readFileSync(join(root, "src/middleware.ts"), "utf8");
 check(
   middleware.includes("getWebMcpResponseHeaders") &&

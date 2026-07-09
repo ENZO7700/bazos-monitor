@@ -55,6 +55,19 @@ test.describe("Agentic browsing readiness", () => {
     );
   });
 
+  test("homepage quick start exposes declarative WebMCP tool metadata", async ({ page }) => {
+    await page.goto("/");
+
+    const form = page.locator('form[toolname="quick_start_watch"]');
+    await expect(form).toBeVisible();
+    await expect(form).toHaveAttribute("tooldescription", /sledovanie/i);
+
+    await expect(page.locator('input[name="query"]')).toHaveAttribute(
+      "toolparamdescription",
+      /.+/
+    );
+  });
+
   test("Permissions-Policy enables WebMCP only with first-party origin trial token", async ({
     request,
   }) => {

@@ -32,8 +32,11 @@ Používateľ môže napísať čo hľadá (napr. „iPhone 15 pod 400€") aleb
 - Notebook do 600 €
 - Vlastné nastavenie → `/watches/new`
 
+Homepage (`/`) exponuje deklaratívny nástroj `quick_start_watch` (formulár s parametrom `query`).
+
 ## WebMCP nástroje (experimentálne)
 
+Stránka `/` exponuje deklaratívny nástroj `quick_start_watch` (parameter `query`).
 Stránka `/watches/new` exponuje deklaratívny nástroj `create_watch` pre vytvorenie sledovania.
 Globálne nástroje (Chrome 150+): `quick_start_watch`, `poll_listings`, `list_watches`, `get_stats`, `navigate_listings`.
 
