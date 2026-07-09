@@ -26,6 +26,7 @@ DATABASE_URL="..." npm run db:seed
 ```bash
 vercel link
 vercel env add DATABASE_URL production
+vercel env add DATABASE_URL preview
 vercel env add CRON_SECRET production
 vercel env add NEXT_PUBLIC_VAPID_PUBLIC_KEY production
 vercel env add VAPID_PRIVATE_KEY production
