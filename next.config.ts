@@ -5,6 +5,8 @@ const withSerwist = withSerwistInit({
   swSrc: "src/sw.ts",
   swDest: "public/sw.js",
   disable: process.env.NODE_ENV === "development",
+  cacheOnNavigation: true,
+  additionalPrecacheEntries: [{ url: "/~offline", revision: "1" }],
 });
 
 const nextConfig: NextConfig = {

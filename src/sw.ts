@@ -16,7 +16,8 @@ const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
   skipWaiting: false,
   clientsClaim: true,
-  navigationPreload: true,
+  // Disabled: navigation preload can reject when offline and block fallbacks.
+  navigationPreload: false,
   runtimeCaching: [
     {
       matcher: ({ url }) =>

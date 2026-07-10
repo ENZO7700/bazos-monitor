@@ -38,9 +38,9 @@ Homepage (`/`) exponuje deklaratívny nástroj `quick_start_watch` (formulár s 
 
 Stránka `/` exponuje deklaratívny nástroj `quick_start_watch` (parameter `query`).
 Stránka `/watches/new` exponuje deklaratívny nástroj `create_watch` pre vytvorenie sledovania.
-Globálne nástroje (Chrome 150+): `quick_start_watch`, `poll_listings`, `list_watches`, `get_stats`, `navigate_listings`.
+Globálne nástroje (Chrome 150+): `poll_listings`, `list_watches`, `get_stats`, `navigate_listings`.
 
-`quick_start_watch` prijíma parameter `query` (prirodzený text) a vytvorí sledovanie alebo vráti prefill URL na `/watches/new`.
+`quick_start_watch` prijíma parameter `query` (prirodzený text) a vytvorí sledovanie alebo presmeruje na `/watches/new`.
 
 ## Ďalšie informácie
 
