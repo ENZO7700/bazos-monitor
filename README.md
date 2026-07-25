@@ -10,6 +10,20 @@ Legitímna PWA aplikácia na sledovanie nových inzerátov na [Bazoš.sk](https:
 - Browser / PWA push notifikácie
 - Manuálne a automatické obnovovanie (cron)
 - Odkazy na oficiálny Bazoš inzerát
+- **Watchlist telefónnych čísel** — sledovanie podozrivých čísel zverejnených vo verejných inzerátoch
+
+### Telefóny / watchlist čísel
+
+Stránka **Telefóny** (`/phones`):
+
+1. Pridáš číslo (napr. `0901 234 567` alebo `+421…`) + voliteľný label.
+2. Pri polle RSS sa z **verejného** detailu inzerátu stiahne HTML (rovnaký GET ako lokalita) a extrahujú sa telefóny.
+3. Ak sa číslo zhoduje s watchlistom → záznam match + voliteľná push notifikácia.
+4. Manuálne vyhľadávanie prehľadá už stiahnuté inzeráty; „Hľadať + dohľadať“ doplní telefóny z verejných detailov (max 15 / request, rate-limit).
+
+**Čo to robí:** len verejné RSS + verejná URL inzerátu, User-Agent `BazosMonitor/…`, cache `phonesFetchedAt` (neopakuje fetch).
+
+**Čo to nerobí:** žiadny login na bazos.sk, žiadne `moje-inzeraty.php`, žiadny prístup k privátnym dátam predajcu — len to, čo je zverejnené na stránke inzerátu.
 
 ## Tech stack
 

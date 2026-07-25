@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { getCategoryName } from "@/lib/categories";
 import { formatPrice, formatRelativeTime } from "@/lib/utils";
-import { ExternalLink, MapPin } from "lucide-react";
+import { ExternalLink, MapPin, Phone } from "lucide-react";
 import Image from "next/image";
 
 export interface ListingData {
@@ -16,6 +16,7 @@ export interface ListingData {
   publishedAt: string;
   isRead: boolean;
   watch?: { name: string; category?: string };
+  listingPhones?: Array<{ phoneE164: string; phoneRaw: string }>;
 }
 
 interface ListingCardProps {
@@ -76,6 +77,16 @@ export function ListingCard({ listing, onMarkRead }: ListingCardProps) {
               )}
               <span>{formatRelativeTime(listing.publishedAt)}</span>
             </div>
+            {listing.listingPhones && listing.listingPhones.length > 0 && (
+              <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
+                <Phone className="h-3 w-3 shrink-0 text-muted-foreground" />
+                {listing.listingPhones.map((p) => (
+                  <Badge key={p.phoneE164} variant="outline" className="font-mono text-[10px]">
+                    {p.phoneE164}
+                  </Badge>
+                ))}
+              </div>
+            )}
           </div>
         </a>
       </CardContent>

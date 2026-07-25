@@ -24,3 +24,16 @@ export const pushSubscribeSchema = z.object({
     auth: z.string(),
   }),
 });
+
+export const createPhoneWatchSchema = z.object({
+  phone: z.string().min(9, "Telefónne číslo je povinné").max(32),
+  label: z.string().max(100).optional().nullable(),
+  notes: z.string().max(500).optional().nullable(),
+});
+
+export const updatePhoneWatchSchema = z.object({
+  label: z.string().max(100).optional().nullable(),
+  notes: z.string().max(500).optional().nullable(),
+  active: z.boolean().optional(),
+  phone: z.string().min(9).max(32).optional(),
+});

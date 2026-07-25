@@ -4,6 +4,7 @@ const pages = [
   { path: "/", heading: "Bazoš Monitor" },
   { path: "/watches", heading: "Sledovania" },
   { path: "/listings", heading: "Inzeráty" },
+  { path: "/phones", heading: "Telefóny" },
   { path: "/settings", heading: "Nastavenia" },
   { path: "/about", heading: "O aplikácii" },
   { path: "/watches/new", heading: "Nové sledovanie" },

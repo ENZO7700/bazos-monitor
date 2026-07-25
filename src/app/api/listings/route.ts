@@ -14,7 +14,12 @@ export async function GET(request: Request) {
         ...(watchId ? { watchId } : {}),
         ...(unread ? { isRead: false } : {}),
       },
-      include: { watch: { select: { name: true, category: true } } },
+      include: {
+        watch: { select: { name: true, category: true } },
+        listingPhones: {
+          select: { phoneE164: true, phoneRaw: true },
+        },
+      },
       orderBy: { publishedAt: "desc" },
       ...(limit ? { take: parseInt(limit, 10) } : {}),
     });

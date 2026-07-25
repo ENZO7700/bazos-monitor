@@ -11,6 +11,11 @@ export interface Watch {
   _count?: { listings: number };
 }
 
+export interface ListingPhone {
+  phoneE164: string;
+  phoneRaw: string;
+}
+
 export interface Listing {
   id: string;
   externalId: string;
@@ -25,6 +30,74 @@ export interface Listing {
   isRead: boolean;
   watchId: string;
   watch?: { name: string; category: string };
+  listingPhones?: ListingPhone[];
+  phonesFetchedAt?: string | null;
+}
+
+export interface PhoneWatch {
+  id: string;
+  label: string | null;
+  phoneE164: string;
+  phoneRaw: string;
+  notes: string | null;
+  active: boolean;
+  createdAt: string;
+  matchCount?: number;
+  unreadMatches?: number;
+}
+
+export interface PhoneSearchListing {
+  id: string;
+  title: string;
+  price: number | null;
+  priceLabel: string | null;
+  url: string;
+  location: string | null;
+  publishedAt: string;
+  phoneRaw: string;
+  phoneE164: string;
+  foundAt: string;
+  watch?: { name: string; category: string };
+}
+
+export interface PhoneSearchResult {
+  phoneE164: string;
+  query: string;
+  enriched: number;
+  listings: PhoneSearchListing[];
+  phoneWatch: {
+    id: string;
+    label: string | null;
+    active: boolean;
+    matches: Array<{
+      id: string;
+      matchedAt: string;
+      seen: boolean;
+      listing: PhoneSearchListing & { watch?: { name: string; category: string } };
+    }>;
+  } | null;
+}
+
+export interface PhoneMatch {
+  id: string;
+  matchedAt: string;
+  seen: boolean;
+  phoneWatch: {
+    id: string;
+    label: string | null;
+    phoneE164: string;
+    phoneRaw: string;
+  };
+  listing: {
+    id: string;
+    title: string;
+    price: number | null;
+    priceLabel: string | null;
+    url: string;
+    location: string | null;
+    publishedAt: string;
+    watch?: { name: string; category: string };
+  };
 }
 
 export interface Stats {
@@ -37,6 +110,7 @@ export interface PollResponse {
   watchesProcessed: number;
   newListings: number;
   notificationsSent: number;
+  phoneMatches?: number;
 }
 
 async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
@@ -127,5 +201,72 @@ export function unsubscribePush(endpoint: string): Promise<void> {
     method: "DELETE",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ endpoint }),
+  });
+}
+
+export function getPhoneWatches(): Promise<PhoneWatch[]> {
+  return fetchJson("/api/phone-watches");
+}
+
+export function createPhoneWatch(data: {
+  phone: string;
+  label?: string | null;
+  notes?: string | null;
+}): Promise<PhoneWatch> {
+  return fetchJson("/api/phone-watches", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+}
+
+export function updatePhoneWatch(
+  id: string,
+  data: Partial<{
+    phone: string;
+    label: string | null;
+    notes: string | null;
+    active: boolean;
+  }>
+): Promise<PhoneWatch> {
+  return fetchJson(`/api/phone-watches/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+}
+
+export function deletePhoneWatch(id: string): Promise<void> {
+  return fetchJson(`/api/phone-watches/${id}`, { method: "DELETE" });
+}
+
+export function searchPhone(
+  phone: string,
+  options?: { enrich?: boolean }
+): Promise<PhoneSearchResult> {
+  const search = new URLSearchParams({ phone });
+  if (options?.enrich) search.set("enrich", "true");
+  return fetchJson(`/api/phone-watches/search?${search.toString()}`);
+}
+
+export function getPhoneMatches(params?: {
+  unseen?: boolean;
+  limit?: number;
+}): Promise<PhoneMatch[]> {
+  const search = new URLSearchParams();
+  if (params?.unseen) search.set("unseen", "true");
+  if (params?.limit) search.set("limit", String(params.limit));
+  const qs = search.toString();
+  return fetchJson(`/api/phone-watches/matches${qs ? `?${qs}` : ""}`);
+}
+
+export function markPhoneMatchesSeen(data: {
+  ids?: string[];
+  markAllSeen?: boolean;
+}): Promise<{ updated: number }> {
+  return fetchJson("/api/phone-watches/matches", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
   });
 }

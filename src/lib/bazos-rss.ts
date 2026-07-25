@@ -10,7 +10,9 @@ export interface ParsedListing {
   publishedAt: Date;
 }
 
-const BAZOS_USER_AGENT = "BazosMonitor/1.0 (+https://bazos-monitor.vercel.app)";
+import { BAZOS_USER_AGENT } from "@/lib/bazos-phone";
+
+export { BAZOS_USER_AGENT };
 
 export function buildRssUrl(category: string): string {
   return `https://www.bazos.sk/rss.php?rub=${category}`;
