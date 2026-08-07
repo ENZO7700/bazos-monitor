@@ -8,7 +8,7 @@ if [[ ! -f .deploy-secrets ]]; then
   exit 1
 fi
 
-VERCEL_SCOPE="${VERCEL_SCOPE:-h4ck3d}"
+VERCEL_SCOPE="${VERCEL_SCOPE:-viandmos-projects}"
 
 echo "Syncing Vercel env vars..."
 node scripts/push-vercel-env.mjs

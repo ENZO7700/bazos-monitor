@@ -9,7 +9,7 @@ import { join } from "node:path";
 
 const root = process.cwd();
 const secretsPath = join(root, ".deploy-secrets");
-const VERCEL_SCOPE = process.env.VERCEL_SCOPE ?? "h4ck3d";
+const VERCEL_SCOPE = process.env.VERCEL_SCOPE ?? "viandmos-projects";
 const VERCEL_PROJECT = "bazos-monitor";
 
 const VERCEL_KEYS = [
