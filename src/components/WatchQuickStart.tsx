@@ -152,7 +152,7 @@ export function WatchQuickStart() {
         </Button>
       </form>
 
-      <div className="mt-3 min-h-[5.5rem]" aria-live="polite">
+      <div className="mt-3 min-h-22" aria-live="polite">
         {preview ? (
           <Card className="border-primary/30">
             <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
