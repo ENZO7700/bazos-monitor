@@ -76,6 +76,7 @@ export function WatchForm({ defaultValues }: { defaultValues?: WatchFormDefaults
               value={name}
               onChange={(e) => setName(e.target.value)}
               toolparamdescription="Názov sledovania, napr. iPhone 17"
+              autoComplete="off"
               required
             />
           </div>
@@ -106,6 +107,7 @@ export function WatchForm({ defaultValues }: { defaultValues?: WatchFormDefaults
               value={keywordsInput}
               onChange={(e) => setKeywordsInput(e.target.value)}
               toolparamdescription="Kľúčové slová oddelené čiarkou na filtrovanie inzerátov"
+              autoComplete="off"
             />
           </div>
 
@@ -120,6 +122,7 @@ export function WatchForm({ defaultValues }: { defaultValues?: WatchFormDefaults
                 value={minPrice}
                 onChange={(e) => setMinPrice(e.target.value)}
                 toolparamdescription="Minimálna cena v eurách (voliteľné)"
+                autoComplete="off"
               />
             </div>
             <div className="space-y-2">
@@ -132,6 +135,7 @@ export function WatchForm({ defaultValues }: { defaultValues?: WatchFormDefaults
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(e.target.value)}
                 toolparamdescription="Maximálna cena v eurách (voliteľné)"
+                autoComplete="off"
               />
             </div>
           </div>

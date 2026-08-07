@@ -153,6 +153,7 @@ export default function PhonesPage() {
               <Label htmlFor="phone-input">Telefón</Label>
               <Input
                 id="phone-input"
+                name="phone"
                 inputMode="tel"
                 placeholder="0901 234 567 alebo +421…"
                 value={phone}
@@ -164,9 +165,11 @@ export default function PhonesPage() {
               <Label htmlFor="label-input">Label (voliteľné)</Label>
               <Input
                 id="label-input"
+                name="label"
                 placeholder='napr. "948 Fabia"'
                 value={label}
                 onChange={(e) => setLabel(e.target.value)}
+                autoComplete="off"
               />
             </div>
             <Button type="submit" disabled={addMutation.isPending || !phone.trim()}>
@@ -204,10 +207,12 @@ export default function PhonesPage() {
               <Label htmlFor="search-input">Telefón</Label>
               <Input
                 id="search-input"
+                name="search"
                 inputMode="tel"
                 placeholder="090x… / +421…"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                autoComplete="off"
               />
             </div>
             <Button

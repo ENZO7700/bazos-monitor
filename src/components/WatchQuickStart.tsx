@@ -128,6 +128,7 @@ export function WatchQuickStart() {
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
+            id="quick-query"
             name="query"
             value={query}
             onChange={(e) => {
@@ -138,6 +139,7 @@ export function WatchQuickStart() {
             className="pl-9"
             aria-label="Čo hľadáš"
             toolparamdescription="Čo používateľ hľadá, napr. iPhone 14 pod 350€"
+            autoComplete="off"
             required
           />
         </div>
